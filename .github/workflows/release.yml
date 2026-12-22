@@ -1,0 +1,36 @@
+name: Draft release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check tag matches configured version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          version = json.load(open('repository.json'))['version']
+          assert os.environ['RELEASE_TAG'] == 'v' + version, 'Tag/version mismatch'
+          PY
+      - run: python3 scripts/bootstrap.py
+      - run: python3 scripts/check.py
+      - run: python3 scripts/package.py
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$RELEASE_TAG" dist/Revenge.luau dist/Revenge.rbxmx dist/revenge-v*.zip --draft --generate-notes --title "Revenge $RELEASE_TAG"

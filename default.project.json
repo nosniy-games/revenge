@@ -1,0 +1,18 @@
+{
+  "name": "Revenge",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Revenge": {
+        "$path": "src",
+        "Examples": {
+          "$className": "Folder",
+          "Quickstart": { "$path": "examples/Quickstart.luau" },
+          "Showcase": { "$path": "examples/Showcase.luau" },
+          "RuntimeTests": { "$path": "tests/Studio.luau" }
+        }
+      }
+    }
+  }
+}
