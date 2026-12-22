@@ -1,102 +1,65 @@
-<p align="center"><img src="assets/revenge.svg" width="560" alt="Revenge — Interface, considered." /></p>
-<p align="center">An original, open-source Roblox Luau UI library.<br/>One visual language. Every control.</p>
+# Revenge
 
-Revenge pairs charcoal surfaces and a quiet violet accent with responsive sections, composable controls, live themes, and versioned profiles. MIT licensed. No runtime packages, external icon atlas, analytics, or remote assets are required.
+A dark Roblox UI library with violet accents, responsive sections, inline controls, themes, and configs. One library file. No build tools or dependencies to install.
 
-**Preview status:** a Roblox screenshot has not been captured in this build environment. The wordmark above is branding, not a runtime screenshot. Open the included showcase to see the actual interface; [capture instructions](docs/previews.md) are included. Headless tests exercise the implementation, but cannot verify Roblox rendering, touch behavior, or operating-system clipboard access.
+## Run the example
 
-## Open the showcase — no build tools needed
-
-1. Download or extract this repository.
-2. In Roblox Studio, right-click **ReplicatedStorage → Insert from File** and select `dist/Revenge.rbxmx`. This creates a ModuleScript named `Revenge` with its modules and examples.
-3. Add a **LocalScript** under **StarterPlayer → StarterPlayerScripts**:
+After uploading these files to `nosniy-games/revenge`, run this in a Roblox executor supporting HTTP and loadstring:
 
 ```lua
-local Module = game:GetService("ReplicatedStorage"):WaitForChild("Revenge")
-local Revenge = require(Module)
-local window, profiles = require(Module.Examples.Showcase)(Revenge)
+loadstring(game:HttpGet("https://raw.githubusercontent.com/nosniy-games/revenge/main/Example.lua"))()
 ```
 
-Press **Play**, then use **Insert** to hide or show the window. Use the top-right minus to minimize and restore; the close button hides it. The Settings page includes a confirmed unload action. Use a client LocalScript, not a server Script.
+## Use it in your script
 
-## Your first window
+```lua
+local Revenge = loadstring(game:HttpGet("https://raw.githubusercontent.com/nosniy-games/revenge/main/Library.lua"))()
+local Window = Revenge:CreateWindow({Title = "Revenge", MenuKey = Enum.KeyCode.Insert})
+local Main = Window:CreateTab({Name = "Main", Icon = "home"})
+local Section = Main:CreateSection({Name = "General"})
+
+local Toggle = Section:AddToggle({
+    Id = "enabled", Label = "Enabled", Default = false,
+    Callback = function(Value) print(Value) end,
+})
+Toggle:SetValue(true)
+```
+
+## Roblox Studio
+
+1. Create a **ModuleScript** named **Revenge** in **ReplicatedStorage**. Paste `Library.lua` into it.
+2. Create a **LocalScript** in **StarterPlayer → StarterPlayerScripts**. Paste `Example.lua` into it.
+3. Press **Play**. The example automatically uses the ModuleScript in Studio; no HTTP or loadstring required.
+
+For your own Studio script, replace the remote-loading line with:
 
 ```lua
 local Revenge = require(game:GetService("ReplicatedStorage"):WaitForChild("Revenge"))
-local window = Revenge:CreateWindow({ Title = "My application" })
-local tab = window:CreateTab({ Name = "Home", Icon = "home" })
-local section = tab:CreateSection({ Name = "Preferences" })
-
-local toggle = section:AddToggle({
-    Id = "preview.enabled",
-    Label = "Enable preview",
-    Default = false,
-    Callback = function(enabled)
-        print("Preview:", enabled)
-    end,
-})
-
-toggle:SetValue(true)
-toggle:SetValue(false, true) -- silent update; still renders
 ```
 
-For a standalone Luau host with `loadstring` and local file access, put `dist/Revenge.luau` in its workspace:
+## Controls
+
+`AddToggle`, `AddCheckbox`, `AddButton`, `AddSlider`, `AddRange`, `AddTextbox`, `AddDropdown`, `AddRadio`, `AddSegmented`, `AddColorPicker`, `AddKeybind`, `AddLabel`, `AddParagraph`, `AddDivider`, `AddCode`, `AddProgress`, `AddSpinner`, `AddImage`, `AddTable`.
+
+See `Example.lua` for their options. Inline attachments: `Toggle:AttachColor(...)`, `Toggle:AttachKeybind(...)`, `Toggle:AttachSettings(...)`.
+
+Value controls expose `GetValue()`, `SetValue(value, silent?)`, `SetDisabled(bool)`, `SetVisible(bool)`, `SetLabel(text)`, `OnChanged(callback)`, and `Destroy()`. OnChanged returns a disconnectable subscription. No callbacks fire on construction; equal values do not notify. Keybind activation is separate from binding value changes.
+
+Colors use `{Hex = "9A8CFF", Alpha = 1}`; Alpha is **opacity**. Keybinds use `{Key = Enum.KeyCode.P, Mode = "Toggle"}`; string names and MouseButton1/2/3 also work. Escape cancels capture, Backspace clears. Use unique `Id` values for settings you want saved.
+
+## Themes & configs
 
 ```lua
-local Revenge = assert(loadstring(readfile("Revenge.luau")))()
-local window = Revenge:CreateWindow({ Title = "My application" })
+Window.Theme:Preset("Mint") -- Violet, Ocean, Mint, Rose, Ember, Slate
+Window.Theme:Set({Accent = "9A8CFF", Scale = 1, ReducedMotion = false})
+
+local Profiles = Window:CreateProfiles({Application = "MyApp", Project = "Default"})
+Profiles:Save("Default")
+Profiles:Load("Default")
 ```
 
-The host must provide Roblox client APIs. This is a UI library, not a standalone desktop application. Studio does not need or use `loadstring`. [Installation details](docs/installation.md).
+The example includes Appearance and Configs pages. Configs use optional host filesystem functions when available; otherwise they remain in session memory. Clipboard is optional. `Window:Destroy()` unloads the window and its handlers. Insert hides/shows the menu by default.
 
-## Included
+This is a **Roblox** library. Its `.lua` files use Lua 5.1-compatible syntax, but displaying the interface requires Roblox client APIs. Studio and HTTP-loading entry paths were exercised with API doubles; native rendering and individual executor environments still require runtime testing. The remote examples become available after these files are pushed to GitHub.
 
-| Area | Features |
-| --- | --- |
-| Window | Drag, resize, viewport clamping, minimize, visibility, menu key, independent windows |
-| Navigation | Categories, icon rail, tabs, secondary tabs, search that reveals controls, collapsible sections |
-| Inputs | Toggle, checkbox, radio, segments, stepped slider, range, validated text, searchable single/multi dropdown |
-| Composition | Inline color, keybind and settings attachments; adaptive long-label rows |
-| Color | HSV area, hue, opacity, HEX/RGB entry, presets, six recent colors, optional clipboard copy |
-| Keybinds | Keyboard/mouse, capture/cancel/clear, hold/toggle/always modes, conflicts, active panel |
-| Feedback | Buttons, confirmation, modal, popover, context menu, bounded notifications and progress |
-| Content | Labels, paragraphs, code, divider, progress, spinner, image fallback, searchable/sortable/selectable table |
-| Appearance | Six presets, all color tokens, font, scale, density, motion, transparency, optional blur |
-| Profiles | Namespaced/versioned JSON, validate-before-apply, named profiles, import/export, rename, autoload, autosave |
-| Integration | Studio model, modular source, generated single file, typed API, custom persistence adapter |
-
-Default colors: `#101115` window, `#0C0D11` sidebar, `#17181E` panels, `#9A8CFF` accent. Original line icons are bundled. Two columns merge below 710 logical pixels; the sidebar becomes a rail below 580. Controls adapt independently to available width.
-
-## Documentation
-
-- [Installation & runtimes](docs/installation.md)
-- [API & lifecycle](docs/api.md)
-- [Components & examples](docs/components.md)
-- [Themes](docs/themes.md)
-- [Profiles & adapters](docs/profiles.md)
-- [Input & accessibility](docs/input.md)
-- [Troubleshooting](docs/troubleshooting.md)
-- [Development & verification](docs/development.md)
-- [Release & publishing](docs/releases.md)
-- [Design references](docs/design.md)
-- [Validation record & remaining runtime checks](docs/validation.md)
-
-## Develop and publish
-
-Python 3.10+ is sufficient for building. Development checks additionally use pinned Luau and StyLua tools:
-
-```sh
-python3 scripts/bootstrap.py
-python3 scripts/build.py
-python3 scripts/check.py
-```
-
-The first command downloads checksum-verified development binaries into `.tools/`. Runtime consumers can skip these commands entirely. `default.project.json` also supports a local Rojo workflow.
-
-Set the repository owner once before publishing:
-
-```sh
-python3 scripts/configure.py --owner YOUR_GITHUB_USERNAME
-```
-
-`repository.json` is the source for repository owner/name/branch. The command prints the resulting remote and remote-loading example; it does not create or publish a repository. Push to your own GitHub repository, then tag `v0.1.0` to run the included release workflow. Run the Studio checks and capture a real preview before calling a release runtime-verified.
+MIT licensed. Original implementation and bundled line icons; visual inspiration from CompKiller, Dummy UI, MacLib, Millenium, and Monolith. No reference-library code or assets are included.

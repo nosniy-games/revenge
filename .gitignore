@@ -1,9 +1,0 @@
-.tools/
-__pycache__/
-*.pyc
-*.rbxl
-*.rbxlx
-*.rbxl.lock
-*.rbxlx.lock
-RevengeProfiles/
-.DS_Store
