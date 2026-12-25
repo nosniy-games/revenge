@@ -312,7 +312,7 @@ Functions receive no implicit `self`. The storage key is `Revenge/<Namespace>/<P
 | `profiles:Autoload(silent?) → boolean, warningsOrError?` | Explicitly loads configured name. Call after all IDs exist. | `profiles:Autoload()` |
 | `window:CreateProfilesPanel(tab) → SectionHandle` | Ready-made named profile, JSON, autosave and autoload controls with status text. | `window:CreateProfilesPanel(profileTab)` |
 
-Names are 1–64 printable bytes. Namespaces/projects must be chosen by your application and kept stable. Autosave/autoload configuration is per window; pass `Autoload` or call `SetAutoload` on each new window when needed. Autosave is triggered by changed persistent control values, not by standalone theme edits; use Save after theme-only changes.
+Profile names are 1–64 printable bytes. Namespaces/projects are 1–64 printable bytes without `/`; choose them in your application and keep them stable. Autosave/autoload configuration is per window; pass `Autoload` or call `SetAutoload` on each new window when needed. Autosave is triggered by changed persistent control values, not by standalone theme edits; use Save after theme-only changes.
 
 Schema 1:
 

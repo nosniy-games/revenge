@@ -294,6 +294,9 @@ end
 
 function Revenge:CreateWindow(options: WindowOptions?)
     local o = options or {}; nextWindow += 1
+    for _, value in ipairs({ o.Namespace or "Revenge", o.Project or "Default" }) do
+        assert(type(value) == "string" and #value >= 1 and #value <= 64 and not value:match("[/%c]"), "Namespace and Project must be 1–64 printable bytes without /")
+    end
     local parent = o.Parent
     if not parent then
         assert(Players.LocalPlayer, "Revenge must run on a client; pass Parent or use a LocalScript")
@@ -811,6 +814,7 @@ function Control:SetOptions(options)
     local seen = {}; local result = {}
     for _, item in ipairs(options) do assert(type(item) == "string" and not seen[item], "Options must be unique strings"); seen[item] = true; table.insert(result, item) end
     self.items = result
+    if self.kind == "Radio" then self.height = 30 + #result * 28; self.row.Size = UDim2.new(1, 0, 0, self.height * self.window.theme.Density) end
     local current = self:GetValue()
     if self.options.Multi then
         local filtered = {}; for _, x in ipairs(current or {}) do if seen[x] then table.insert(filtered, x) end end
@@ -1301,13 +1305,19 @@ function Profiles:_init()
         elseif not ok then self.lastError = "Storage read failed; using memory"; self.storage = nil end
     elseif memoryStorage[self:_key()] then self.document = clone(memoryStorage[self:_key()]) end
 end
+function Profiles:_updatePanels(message)
+    for _, panel in ipairs(self.panels or {}) do
+        if not panel.Names.dead then panel.Names:SetOptions(self:List()); panel.Result:SetLabel(message) end
+    end
+end
 function Profiles:_persist()
     local raw = HS:JSONEncode(self.document)
     memoryStorage[self:_key()] = clone(self.document)
     if self.storage then
         local ok, err = pcall(self.storage.Write, self:_key(), raw)
-        if not ok then self.lastError = "Storage write failed: " .. tostring(err); return false, self.lastError end
+        if not ok then self.lastError = "Storage write failed: " .. tostring(err); self:_updatePanels(self.lastError); return false, self.lastError end
     end
+    self:_updatePanels("Profile changes saved")
     return true
 end
 function Profiles:_name(name)
@@ -1441,6 +1451,7 @@ function Window:CreateProfilesPanel(tab)
     local nameBox = section:AddTextbox({ Label = "Profile name", Default = "Studio", MaxLength = 64 })
     local names = section:AddDropdown({ Label = "Saved profiles", Options = p:List() })
     local result = section:AddLabel({ Label = "Ready" })
+    p.panels = p.panels or {}; table.insert(p.panels, { Names = names, Result = result })
     local function report(ok, err) result:SetLabel(ok and "Done" or tostring(err)); names:SetOptions(p:List()) end
     section:AddButton({ Label = "Save / overwrite", Callback = function() report(p:Save(nameBox:GetValue())) end })
     section:AddButton({ Label = "Load selection", Callback = function() report(p:Load(names:GetValue())) end })
